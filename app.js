@@ -10,7 +10,6 @@ const PORT = 8080; //Variable constante pour le port
 
 //Importation des modules nécessaires
 var express = require('express'); //Importation du module express
-var io = require('socket.io')(server); //Importation du module socket.io
 var mqtt = require('mqtt'); //Importation du module MQTT
 
 var app = express(); //Création de l'application express
@@ -29,12 +28,6 @@ const { Item } = require('./models/items');
 const { ItemList } = require('./models/itemsList');
 const itemList = new ItemList();
 
-<script src="/socket.io/socket.io.js"></script>
-<script>
-var socket = io.connect('http://localhost:8080');
-</script>
-
-
 //Middleware d'init pour les erreurs
 app.use((req,res,next)=>
 {
@@ -45,91 +38,107 @@ app.use((req,res,next)=>
 //Routes de bases de l'application
 app.get('/', (req, res) => 
 {
-    res.render('pages/accueil', { items: itemList.tab, error: null });
+  res.render('pages/accueil', { items: itemList.tab, error: null });
 });
 
 app.get('/accueil', (req,res)=>
 {
-    res.redirect('/');
+  res.redirect('/');
 });
 
-client.subscribe('Item/#'); //Abonnement au topic Item/#
+let server = app.listen(PORT, function()
+{
+  console.log("Serveur à l'écoute sur le port " + PORT);
+});
 
-client.on('message', function (topic, message) //Fonction appelée à la réception d'un message
-{ 
-    //Récupération du et
-    const txt = message.toString().trim(); 
-    console.log(topic.toString()); 
-    console.log(txt); //Affichage du message dans la console
+const { Server } = require('socket.io');
+const io = new Server(server);
 
-    // Création d'un item via MQTT: "nom, prix" sur le topic Item/Module/New
-    if (topic === 'Item/Module/New') 
+io.sockets.on('connection', function (socket) 
+{
+  console.log('Un client est connecté via Socket.io !');
+});
+
+
+client.subscribe('Item/#');
+
+client.on('message', function (topic, message)
+{
+  const txt = message.toString().trim();
+  console.log(topic);
+  console.log(txt);
+
+  if (topic === 'Item/Module/New')
+  {
+    const parts = txt.split(',');
+    if (parts.length >= 2)
     {
-        const parts = txt.split(',');
-        if (parts.length >= 2) {
-            const nom = parts[0].trim();
-            const prix = parseFloat(parts[1].trim());
-            if (nom && !isNaN(prix)) 
-            {
-                const item = new Item(null, nom, prix);
-                itemList.add(item);
-                console.log(`[MQTT] Nouvel item ajouté depuis MQTT: ${item.id} ${item.nom} ${item.prix}`);
-            } 
-            else 
-            {
-                console.warn('[MQTT] Format invalide pour Item/Module/New (prix non numérique ou nom vide)');
-            }
-        } 
+        const nom = parts[0].trim();
+        const prix = parseFloat(parts[1].trim());
+        if (nom && !isNaN(prix))
+        {
+            const item = new Item(null, nom, prix);
+            itemList.add(item);
+            console.log(`[MQTT] Nouvel item ajouté: ${item.id} ${item.nom} ${item.prix}`);
+        }  
+        else 
+        {
+            console.warn('[MQTT] Format invalide (prix ou nom)');
+        }
+        }
         else 
         {
             console.warn('[MQTT] Message invalide (attendu: "nom, prix")');
         }
-    }
+  }
 
-    if (topic === 'Item/Module/Delete/Id') //Détection du topic de suppression par ID
+  if (topic === 'Item/Module/Delete/Id') 
+  {
+    const id = Number(txt);
+    if (!isNaN(id))
     {
-        const id = Number(txt);
-        if (!isNaN(id)) //Vérification que que l'ID est un nombre
-        {
-            const removed = itemList.removeItemById(id);
-            if (removed) 
-            {
-                console.log(`[MQTT] Item supprimé (ID): ${id}`);
-                client.publish('Item/Web/Delete/Id', id.toString());
-            }
-            else 
-            {
-                console.warn(`[MQTT] Aucun item avec l'ID ${id}`);
-            }
-        } 
-        else 
-        {
-            console.warn('[MQTT] ID invalide pour Item/Module/Delete/Id');
-        }
+      const removed = itemList.removeItemById(id);
+      if (removed) 
+      {
+        console.log(`[MQTT] Item supprimé (ID): ${id}`);
+        client.publish('Item/Web/Delete/Id', id.toString());
+      } 
+      else 
+      {
+        console.warn(`[MQTT] Aucun item ID ${id}`);
+      }
+    } 
+    else 
+    {
+      console.warn('[MQTT] ID invalide');
     }
+  }
 
-    if (topic === 'Item/Module/Delete/Name') //Détection du topic de suppression par nom
+  if (topic === 'Item/Module/Delete/Name') 
+  {
+    const nom = txt;
+    if (nom) 
     {
-        const nom = txt;
-        if (nom) 
-        {
-            const removed = itemList.removeItemByName(nom);
-            if (removed)
-            {
-                console.log(`[MQTT] Item supprimé (Nom): ${nom}`);
-                client.publish('Item/Web/Delete/Name', nom);
-            } 
-            else 
-            {
-                console.warn(`[MQTT] Aucun item nommé "${nom}"`);
-            }
-        } 
-        else
+      const removed = itemList.removeItemByName(nom);
+      if (removed) 
+      {
+        console.log(`[MQTT] Item supprimé (Nom): ${nom}`);
+        client.publish('Item/Web/Delete/Name', nom);
+      } 
+      else 
+      {
+        console.warn(`[MQTT] Aucun item nommé "${nom}"`);
+      }
+    } 
+    else 
     {
-            console.warn('[MQTT] Nom invalide pour Item/Module/Delete/Name');
-        }
+      console.warn('[MQTT] Nom invalide');
     }
+  }
+
+  io.sockets.emit('refreshPage', { topic, message: txt });
 });
+
 
 //Formulaire d'ajout d'items
 app.post('/add', (req, res) => 
@@ -188,15 +197,8 @@ app.use(function (req, res, next)
     res.render("pages/404.ejs");
 });
 
-client.on('connect', function () { 
+client.on('connect', function () 
+{ 
     console.log("Client connecté au serveur MQTT!"); 
-    client.subscribe('MODULE/#');
-    client.publish('MODULE', 'le serveur js vous dit bonjour');
 }); 
-
-//Start du serveur
-let server = app.listen(PORT, function()
-{
-    console.log("Serveur à l'écoute sur le port " + PORT); //Message dans la console pour indiquer que le serveur est en marche
-});
 
