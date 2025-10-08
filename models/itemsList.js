@@ -1,3 +1,11 @@
+/**
+  * @file     itemslist.ejs
+  * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
+  * @version  1
+  * @date     07/10/2025
+  * @brief    Laboratoire 5 - Intégration de systèmes - Liste des items
+  */
+ 
 class ItemList 
 {
     constructor() 
@@ -42,6 +50,15 @@ class ItemList
             return 1;
         }
         return 0;
+    }
+
+    updateItemById(id, nouveauNom, nouveauPrix)
+    {
+        const item = this.tab.find(i => i.id === id);
+        if (!item) return null;
+        item.nom = nouveauNom;
+        item.prix = nouveauPrix;
+        return item;
     }
 }
 

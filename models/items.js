@@ -1,3 +1,11 @@
+/**
+  * @file     item.ejs
+  * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
+  * @version  1
+  * @date     07/10/2025
+  * @brief    Laboratoire 5 - Intégration de systèmes - Détails d'un item
+  */
+
 class Item 
 {
     constructor(id, nom, prix) 

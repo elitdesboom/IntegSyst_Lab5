@@ -1,23 +1,26 @@
 <!DOCTYPE html>
 <!--
-/**
-  * @file     404.ejs
-  * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
-  * @version  1
-  * @date     07/10/2025
-  * @brief    Laboratoire 5 - Intégration de systèmes - Page 404
-  * @details  Page affichée lorsqu'une route n'est pas trouvée.  
-  */
+* @file     404.ejs
+* @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
+* @version  1
+* @date     07/10/2025
+* @brief    Laboratoire 5 - Intégration de systèmes - Page 404 strictement fonctionelle
 -->
 
 <html lang="fr">
   <head>
     <meta charset="utf-8">
-    <title>404 - Introuvable</title>
+    <title>Erreur 404</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
   </head>
-  <body class="container">
-    <h1>404 — Page introuvable</h1>
-    <p>La page demandée n'existe pas.</p>
-    <a href="/">Accueil</a>
+  <body class="container-fluid text-center mt-5" style="background-color: rgb(252, 249, 244);">
+    <div class="container mx-auto pt-2 pb-2" style="max-width: 600px; background-color: rgba(236, 235, 234, 0.582);">
+      <h1><strong>404 — Page introuvable</strong></h1>
+      <p>La page demandée n'existe pas.</p>
+      <a href="/">Retour à l'accueil</a>
+    </div>
   </body>
+  <footer class="mt-5">
+    <%- include('../partials/footer') %>
+  </footer>
 </html>
