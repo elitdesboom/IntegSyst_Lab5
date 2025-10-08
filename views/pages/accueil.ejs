@@ -3,81 +3,82 @@
  * @file     accueil.js
  * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
  * @version  1
- * @date     23/09/2025
- * @brief    Laboratoire 5 - Intégration de systèmes - Liste d'objet en MQTT
+ * @date     07/10/2025
+ * @brief    Laboratoire 5 - Intégration de systèmes - Liste d'objet avec formulaires d'ajout et de suppression
  -->
 
 <html lang="fr">
   <head>
     <%- include('../partials/head.ejs') %>
   </head>
+  
   <body>
-        <header>
-        <%- include('../partials/header.ejs') %>
-        </header>
+    <header>
+    <%- include('../partials/header.ejs') %>
+    </header>
 
-        <main class="container mt-4" style="background-color:#26709bb4;">
+    <main class="container mt-4" style="background-color:#26709bb4;">
+      <!--Ajout item-->
+      <h2 class="mt-5">Ajouter un item</h2>
+      <form method="POST" action="/add" class="form-inline mb-3">
+      <input name="nom" placeholder="Nom" class="form-control mr-2" required>
+      <input name="prix" placeholder="Prix" type="number" step="0.01" class="form-control mr-2" required>
+      <button class="btn btn-success">Ajouter</button>
+      </form>
 
-            <!--Ajout item-->
-            <h2 class="mt-5">Ajouter un item</h2>
-            <form method="POST" action="/add" class="form-inline mb-3">
-            <input name="nom" placeholder="Nom" class="form-control mr-2" required>
-            <input name="prix" placeholder="Prix" type="number" step="0.01" class="form-control mr-2" required>
-            <button class="btn btn-success">Ajouter</button>
-            </form>
-
-            <br>
-            <h1 class="mb-4">Liste des items</h1>
-            <table class="table table-striped table-bordered">
-            <thead class="thead">
+      <br>
+        <!--lite items-->
+      <h1 class="mb-4">Liste des items</h1>
+      <table class="table table-striped table-bordered">
+          <thead class="thead">
+            <tr>
+            <th>ID</th>
+            <th>Nom</th>
+            <th>Prix ($)</th>
+            <th>Date création</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (items && items.length) { %>
+            <% items.forEach(function(item){ %>
                 <tr>
-                <th>ID</th>
-                <th>Nom</th>
-                <th>Prix ($)</th>
-                <th>Date création</th>
+                <td><%= item.id %></td>
+                <td><%= item.nom %></td>
+                <td><%= Number(item.prix).toFixed(2) %></td>
+                <td><%= item.dateCreation %></td>
                 </tr>
-            </thead>
-            <tbody>
-                <% if (items && items.length) { %>
-                <% items.forEach(function(item){ %>
-                    <tr>
-                    <td><%= item.id %></td>
-                    <td><%= item.nom %></td>
-                    <td><%= Number(item.prix).toFixed(2) %></td>
-                    <td><%= item.dateCreation %></td>
-                    </tr>
-                <% }); %>
-                <% } else { %>
-                <tr>
-                    <td colspan="4" class="text-center">Aucun item pour le moment</td>
-                </tr>
-                <% } %>
-            </tbody>
-            </table>
-
-            <br>
-            <!--Supprimer item par ID-->
-            <h2>Supprimer un item</h2>
-            <form method="POST" action="/removeById" class="form-inline mb-2">
-            <input name="id" placeholder="ID" type="number" class="form-control mr-2" required>
-            <button class="btn btn-danger">Supprimer par ID</button>
-            </form>
-
-            <!--Supprimer item par nom-->
-            <form method="POST" action="/removeByName" class="form-inline">
-            <input name="nom" placeholder="Nom" class="form-control mr-2" required>
-            <button class="btn btn-danger">Supprimer par nom</button>
-            </form>
-            <br>
-
-            <!--Messages d'erreur ou de succès si items presents-->
-            <% if (typeof error !== 'undefined' && error) { %>
-              <div class="alert alert-danger py-2 px-3 mb-4"><%= error %></div>
+            <% }); %>
+            <% } else { %>
+            <tr>
+                <td colspan="4" class="text-center">Aucun item pour le moment</td>
+            </tr>
             <% } %>
+          </tbody>
+      </table>
 
-        </main>
+      <br>
+      <!--Supprimer item par ID-->
+      <h2>Supprimer un item</h2>
+      <form method="POST" action="/removeById" class="form-inline mb-2">
+      <input name="id" placeholder="ID" type="number" class="form-control mr-2" required>
+      <button class="btn btn-danger">Supprimer par ID</button>
+      </form>
+
+      <!--Supprimer item par nom-->
+      <form method="POST" action="/removeByName" class="form-inline">
+      <input name="nom" placeholder="Nom" class="form-control mr-2" required>
+      <button class="btn btn-danger">Supprimer par nom</button>
+      </form>
+      <br>
+
+      <!--Messages d'erreur ou de succès si items presents-->
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-danger py-2 px-3 mb-4"><%= error %></div>
+      <% } %>
+
+    </main>
         
-    </body>
+  </body>
 
     <footer class="mt-4 mb-4 text-center pt-5">
       <%- include('../partials/footer.ejs') %>

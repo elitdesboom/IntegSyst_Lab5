@@ -2,7 +2,7 @@
  * @file     accueil.js
  * @author   Éliott Desbordes-Boom (202257861@edu.clg.qc.ca)
  * @version  1
- * @date     23/09/2025
+ * @date     07/10/2025
  * @brief    Routeur pour la gestion de la page d'accueil de la pizzeria
  */
 
